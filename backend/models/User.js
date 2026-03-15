@@ -30,6 +30,10 @@ const userSchema = new mongoose.Schema({
         type: String,
         default: '',
     },
+    learningRole: {
+        type: String,
+        default: '',
+    },
     enrolledCourses: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Course',

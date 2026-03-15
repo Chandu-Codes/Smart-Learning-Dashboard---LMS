@@ -29,4 +29,37 @@ api.interceptors.response.use(
     }
 );
 
+export const progress = {
+    getCourseProgress: (courseId) => api.get(`/progress/${courseId}`),
+    markLessonComplete: (courseId, lessonId) => api.post(`/progress/${courseId}/lesson/${lessonId}`),
+    getDashboardStats: () => api.get('/progress/dashboard/stats'),
+    getDashboardHistory: () => api.get('/progress/dashboard/history'),
+};
+
+export const courses = {
+    getRecommendations: () => api.get('/courses/recommendations'),
+};
+
+export const auth = {
+    updateRole: (role) => api.put('/auth/role', { role }),
+};
+
+export const quizzes = {
+    getCourseQuizzes: (courseId) => api.get(`/quizzes/course/${courseId}`),
+    getQuiz: (quizId) => api.get(`/quizzes/${quizId}`),
+    submitQuiz: (quizId, answers) => api.post(`/quizzes/${quizId}/submit`, { answers }),
+    createQuiz: (quizData) => api.post('/quizzes', quizData), // Admin only
+    deleteQuiz: (quizId) => api.delete(`/quizzes/${quizId}`), // Admin only
+};
+
+export const reviews = {
+    getCourseReviews: (courseId) => api.get(`/courses/${courseId}/reviews`),
+    addReview: (courseId, reviewData) => api.post(`/courses/${courseId}/reviews`, reviewData)
+};
+
+export const notifications = {
+    getUserNotifications: () => api.get('/notifications'),
+    markAsRead: (id) => api.put(`/notifications/${id}/read`)
+};
+
 export default api;

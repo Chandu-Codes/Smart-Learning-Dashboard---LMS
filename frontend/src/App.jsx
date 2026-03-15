@@ -7,6 +7,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Courses from './pages/Courses';
 import CourseDetail from './pages/CourseDetail';
+import LearnCourse from './pages/LearnCourse';
 import StudentDashboard from './pages/StudentDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 
@@ -21,6 +22,14 @@ function App() {
                     <Route path="/register" element={<Register />} />
                     <Route path="/courses" element={<Courses />} />
                     <Route path="/courses/:id" element={<CourseDetail />} />
+                    <Route
+                        path="/courses/:id/learn"
+                        element={
+                            <ProtectedRoute>
+                                <LearnCourse />
+                            </ProtectedRoute>
+                        }
+                    />
                     <Route
                         path="/dashboard"
                         element={

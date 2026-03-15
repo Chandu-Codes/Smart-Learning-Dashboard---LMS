@@ -120,6 +120,27 @@ const getEnrolledCourses = async (req, res) => {
     }
 };
 
+// @desc    Get recommended courses based on user's learning role
+// @route   GET /api/courses/recommendations
+const getRecommendations = async (req, res) => {
+    try {
+        const user = await User.findById(req.user._id);
+
+        if (!user.learningRole) {
+            return res.json([]);
+        }
+
+        const recommendedCourses = await Course.find({
+            targetRoles: user.learningRole,
+            _id: { $nin: user.enrolledCourses }
+        }).sort({ rating: -1 }).limit(6);
+
+        res.json(recommendedCourses);
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+
 module.exports = {
     getCourses,
     getCourse,
@@ -128,4 +149,5 @@ module.exports = {
     deleteCourse,
     enrollCourse,
     getEnrolledCourses,
+    getRecommendations,
 };

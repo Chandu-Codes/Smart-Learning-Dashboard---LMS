@@ -83,4 +83,22 @@ const getMe = async (req, res) => {
     }
 };
 
-module.exports = { register, login, getMe };
+// @desc    Update user's learning role for path recommendations
+// @route   PUT /api/auth/role
+const updateRole = async (req, res) => {
+    try {
+        const { role } = req.body;
+        if (!role) {
+            return res.status(400).json({ message: 'Please provide a role' });
+        }
+        const user = await User.findById(req.user._id);
+        user.learningRole = role;
+        await user.save();
+
+        res.json({ message: 'Learning role updated', role: user.learningRole });
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+
+module.exports = { register, login, getMe, updateRole };

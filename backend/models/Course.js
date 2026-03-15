@@ -53,6 +53,14 @@ const courseSchema = new mongoose.Schema({
         enum: ['Beginner', 'Intermediate', 'Advanced'],
         default: 'Beginner',
     },
+    targetRoles: [{
+        type: String,
+    }],
+
+    numReviews: {
+        type: Number,
+        default: 0
+    },
     price: {
         type: Number,
         default: 0,

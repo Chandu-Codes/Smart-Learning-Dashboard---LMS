@@ -6,6 +6,7 @@ dotenv.config();
 
 const User = require('./models/User');
 const Course = require('./models/Course');
+const Progress = require('./models/Progress');
 
 const seedData = async () => {
     try {
@@ -15,6 +16,7 @@ const seedData = async () => {
         // Clear existing data
         await User.deleteMany({});
         await Course.deleteMany({});
+        await Progress.deleteMany({});
         console.log('🗑️ Cleared existing data');
 
         // Create admin user
@@ -44,6 +46,7 @@ const seedData = async () => {
                 category: 'Web Development',
                 level: 'Intermediate',
                 price: 0,
+                targetRoles: ['Frontend Developer', 'Full-Stack Developer'],
                 thumbnail: 'https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=800',
                 createdBy: admin._id,
                 lessons: [
@@ -62,6 +65,7 @@ const seedData = async () => {
                 category: 'Web Development',
                 level: 'Beginner',
                 price: 0,
+                targetRoles: ['Backend Developer', 'Full-Stack Developer'],
                 thumbnail: 'https://images.unsplash.com/photo-1627398242454-45a1465c2479?w=800',
                 createdBy: admin._id,
                 lessons: [
@@ -79,6 +83,7 @@ const seedData = async () => {
                 category: 'Data Science',
                 level: 'Beginner',
                 price: 0,
+                targetRoles: ['Data Scientist'],
                 thumbnail: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800',
                 createdBy: admin._id,
                 lessons: [
@@ -95,6 +100,7 @@ const seedData = async () => {
                 category: 'Mobile Development',
                 level: 'Intermediate',
                 price: 0,
+                targetRoles: ['Mobile Developer'],
                 thumbnail: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?w=800',
                 createdBy: admin._id,
                 lessons: [
@@ -112,6 +118,7 @@ const seedData = async () => {
                 category: 'Machine Learning',
                 level: 'Advanced',
                 price: 0,
+                targetRoles: ['Data Scientist', 'Machine Learning Engineer'],
                 thumbnail: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800',
                 createdBy: admin._id,
                 lessons: [
@@ -128,6 +135,7 @@ const seedData = async () => {
                 category: 'Design',
                 level: 'Beginner',
                 price: 0,
+                targetRoles: ['UI/UX Designer', 'Frontend Developer'],
                 thumbnail: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800',
                 createdBy: admin._id,
                 lessons: [
@@ -151,6 +159,27 @@ const seedData = async () => {
         await courses[1].save();
 
         console.log('📝 Enrolled student in 2 courses');
+
+        // Create mock progress history for line graphs
+        const today = new Date();
+        const d1 = new Date(today); d1.setDate(d1.getDate() - 3);
+        const d2 = new Date(today); d2.setDate(d2.getDate() - 2);
+        const d3 = new Date(today); d3.setDate(d3.getDate() - 1);
+
+        await Progress.create({
+            user: student._id,
+            course: courses[0]._id,
+            completedLessons: [courses[0].lessons[0]._id, courses[0].lessons[1]._id],
+            percentComplete: 33,
+            history: [
+                { date: d1, action: 'Lesson Completed', score: 10 },
+                { date: d2, action: 'Lesson Completed', score: 10 },
+                { date: d3, action: 'Score Bonus', score: 25 },
+                { date: today, action: 'Lesson Completed', score: 10 }
+            ]
+        });
+
+        console.log('📈 Generated mock progress history');
 
         console.log('\n🎉 Seed completed successfully!');
         console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
