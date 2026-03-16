@@ -10,6 +10,7 @@ import CourseDetail from './pages/CourseDetail';
 import LearnCourse from './pages/LearnCourse';
 import StudentDashboard from './pages/StudentDashboard';
 import AdminDashboard from './pages/AdminDashboard';
+import QuizPage from './pages/QuizPage';
 
 function App() {
     return (
@@ -43,6 +44,14 @@ function App() {
                         element={
                             <ProtectedRoute adminOnly>
                                 <AdminDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/quiz/:role/:topic"
+                        element={
+                            <ProtectedRoute>
+                                <QuizPage />
                             </ProtectedRoute>
                         }
                     />

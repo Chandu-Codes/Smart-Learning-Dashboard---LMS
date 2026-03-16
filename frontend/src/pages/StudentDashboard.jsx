@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import api from '../services/api';
+import { progress, courses, auth } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { Trophy, Clock, BookOpen, Award, Target } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
@@ -13,6 +13,49 @@ const ROLES = [
     'Data Scientist',
     'UI/UX Designer',
 ];
+
+const ROADMAP_DATA = {
+    'Frontend Developer': [
+        { id: 'fe1', title: 'HTML & CSS Basics', topics: ['Semantics', 'Layouts', 'Flexbox', 'Grid'] },
+        { id: 'fe2', title: 'Modern CSS', topics: ['Animations', 'Sass', 'Tailwind', 'Responsive Design'] },
+        { id: 'fe3', title: 'JS Fundamentals', topics: ['DOM', 'ES6+', 'Async/Await', 'APIs'] },
+        { id: 'fe4', title: 'React Essentials', topics: ['Components', 'Hooks', 'Routing', 'Context'] },
+        { id: 'fe5', title: 'Advanced React', topics: ['Redux', 'Performance', 'Next.js'] },
+        { id: 'fe6', title: 'Frontend Capstone', topics: ['Portfolio', 'Testing', 'Deployment'] }
+    ],
+    'Backend Developer': [
+        { id: 'be1', title: 'Internet Basics', topics: ['HTTP/HTTPS', 'DNS', 'Browsers'] },
+        { id: 'be2', title: 'Node.js & Express', topics: ['Modules', 'Middleware', 'REST APIs'] },
+        { id: 'be3', title: 'Database Foundation', topics: ['MongoDB', 'Schema Design', 'Aggregation'] },
+        { id: 'be4', title: 'Auth & Security', topics: ['JWT', 'Hashing', 'Sanitization'] },
+        { id: 'be5', title: 'Cloud & DevOps', topics: ['Docker', 'AWS/Heroku', 'CI/CD'] }
+    ],
+    'Full-Stack Developer': [
+        { id: 'fs1', title: 'Frontend Basics', topics: ['HTML', 'CSS', 'JS Essentials'] },
+        { id: 'fs2', title: 'React Mastery', topics: ['Single Page Apps', 'Hooks'] },
+        { id: 'fs3', title: 'Server-side Logic', topics: ['Node', 'Express', 'API Integration'] },
+        { id: 'fs4', title: 'Full-stack App', topics: ['MERN Stack', 'Database Integration'] },
+        { id: 'fs5', title: 'Deployment', topics: ['Production Ready', 'Scale'] }
+    ],
+    'Mobile Developer': [
+        { id: 'mb1', title: 'Mobile UI/UX', topics: ['Navigation', 'Gestures', 'Adaptive Design'] },
+        { id: 'mb2', title: 'React Native', topics: ['Components', 'Styling', 'API Calls'] },
+        { id: 'mb3', title: 'Native Modules', topics: ['Camera', 'Push Notifications', 'Storage'] },
+        { id: 'mb4', title: 'Release Management', topics: ['App Store', 'Play Store'] }
+    ],
+    'Data Scientist': [
+        { id: 'ds1', title: 'Python Basics', topics: ['Data Types', 'Pandas', 'NumPy'] },
+        { id: 'ds2', title: 'Data Analysis', topics: ['Visualization', 'Exploration', 'Cleaning'] },
+        { id: 'ds3', title: 'Machine Learning', topics: ['Scikit-learn', 'Regression', 'Classification'] },
+        { id: 'ds4', title: 'Neural Networks', topics: ['Deep Learning', 'PyTorch/TensorFlow'] }
+    ],
+    'UI/UX Designer': [
+        { id: 'ui1', title: 'Design Principles', topics: ['Typography', 'Color Theory', 'Grid Systems'] },
+        { id: 'ui2', title: 'Design Tools', topics: ['Figma', 'Prototyping', 'Wireframes'] },
+        { id: 'ui3', title: 'User Research', topics: ['Testing', 'Personas', 'User Flows'] },
+        { id: 'ui4', title: 'High-Fidelity UI', topics: ['Motion Design', 'Design Systems'] }
+    ]
+};
 
 const StudentDashboard = () => {
     const { user } = useAuth();
@@ -27,15 +70,15 @@ const StudentDashboard = () => {
         const fetchDashboardData = async () => {
             try {
                 const [statsRes, histRes, recRes] = await Promise.all([
-                    api.progress.getDashboardStats(),
-                    api.progress.getDashboardHistory(),
-                    api.courses.getRecommendations()
+                    progress.getDashboardStats(),
+                    progress.getDashboardHistory(),
+                    courses.getRecommendations()
                 ]);
                 setStats(statsRes.data);
                 setHistory(histRes.data);
                 setRecommendations(recRes.data);
             } catch (err) {
-                console.error('Failed to fetch dashboard stats');
+                console.error('Failed to fetch dashboard stats', err);
             }
             setLoading(false);
         };
@@ -44,13 +87,13 @@ const StudentDashboard = () => {
 
     const handleRoleUpdate = async (role) => {
         try {
-            await api.auth.updateRole(role);
+            await auth.updateRole(role);
             setSelectedRole(role);
             // Re-fetch recommendations after role change
-            const recRes = await api.courses.getRecommendations();
+            const recRes = await courses.getRecommendations();
             setRecommendations(recRes.data);
         } catch (error) {
-            console.error('Failed to update role');
+            console.error('Failed to update role', error);
         }
     };
 
@@ -131,11 +174,84 @@ const StudentDashboard = () => {
                     </div>
                 ) : (
                     <div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
                             <p>Showing your route map for: <strong style={{ color: 'var(--accent-secondary)' }}>{selectedRole}</strong></p>
                             <button onClick={() => setSelectedRole('')} className="btn btn-sm btn-secondary" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>Change Role</button>
                         </div>
 
+                        {/* Visual Flowchart Roadmap */}
+                        <div className="roadmap-flowchart" style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '40px',
+                            position: 'relative',
+                            paddingLeft: '20px',
+                            marginBottom: '48px'
+                        }}>
+                            {ROADMAP_DATA[selectedRole]?.map((step, index) => (
+                                <div key={step.id} style={{ display: 'flex', alignItems: 'flex-start', gap: '24px', position: 'relative' }}>
+                                    {/* Connection Line */}
+                                    {index < ROADMAP_DATA[selectedRole].length - 1 && (
+                                        <div style={{
+                                            position: 'absolute',
+                                            left: '19px',
+                                            top: '40px',
+                                            bottom: '-40px',
+                                            width: '2px',
+                                            background: 'linear-gradient(to bottom, var(--accent-primary), transparent)',
+                                            zIndex: 0
+                                        }}></div>
+                                    )}
+
+                                    {/* Node */}
+                                    <div style={{
+                                        minWidth: '40px',
+                                        height: '40px',
+                                        borderRadius: '50%',
+                                        background: 'var(--accent-primary)',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        color: 'white',
+                                        fontWeight: 'bold',
+                                        boxShadow: '0 0 15px var(--accent-primary-glow)',
+                                        zIndex: 1
+                                    }}>
+                                        {index + 1}
+                                    </div>
+
+                                    {/* Step Details */}
+                                    <div className="roadmap-step-card" style={{
+                                        background: 'rgba(255,255,255,0.03)',
+                                        border: '1px solid var(--border-glass)',
+                                        borderRadius: '12px',
+                                        padding: '20px',
+                                        flex: 1,
+                                        cursor: 'pointer',
+                                        transition: 'transform 0.2s',
+                                        display: 'flex',
+                                        justifyContent: 'space-between',
+                                        alignItems: 'center'
+                                    }}
+                                        onMouseEnter={(e) => e.currentTarget.style.transform = 'translateX(10px)'}
+                                        onMouseLeave={(e) => e.currentTarget.style.transform = 'translateX(0)'}
+                                        onClick={() => navigate(`/quiz/${selectedRole}/${encodeURIComponent(step.title)}`)}
+                                    >
+                                        <div>
+                                            <h4 style={{ margin: '0 0 8px 0', color: 'var(--text-primary)' }}>{step.title}</h4>
+                                            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                                                {step.topics.map(t => (
+                                                    <span key={t} style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', background: 'rgba(255,255,255,0.05)', padding: '2px 8px', borderRadius: '4px' }}>{t}</span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                        <button className="btn btn-sm btn-primary" style={{ padding: '8px 16px' }}>Take Quiz</button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <h3 style={{ marginBottom: '24px', fontSize: '1.2rem' }}>Recommended Courses for this path:</h3>
                         {recommendations.length > 0 ? (
                             <div className="courses-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))' }}>
                                 {recommendations.map((course) => (
